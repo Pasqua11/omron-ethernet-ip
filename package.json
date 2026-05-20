@@ -4,6 +4,14 @@
   "description": "Node.js client for Omron NJ/NX series PLCs over EtherNet/IP (CIP symbolic tag messaging)",
   "main": "index.js",
   "author": "Luca Trentarossi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pasqua11/omron-ethernet-ip.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pasqua11/omron-ethernet-ip/issues"
+  },
+  "homepage": "https://github.com/Pasqua11/omron-ethernet-ip#readme",
   "scripts": {
     "test": "node test/encoding-check.js",
     "example": "node examples/read-scalar.js"
