@@ -1,0 +1,30 @@
+{
+  "name": "omron-ethernet-ip",
+  "version": "0.0.1",
+  "description": "Node.js client for Omron NJ/NX series PLCs over EtherNet/IP (CIP symbolic tag messaging)",
+  "main": "index.js",
+  "author": "Luca Trentarossi",
+  "scripts": {
+    "test": "node test/encoding-check.js",
+    "example": "node examples/read-scalar.js"
+  },
+  "keywords": [
+    "omron",
+    "nx",
+    "nj",
+    "ethernet-ip",
+    "ethernetip",
+    "cip",
+    "plc",
+    "scada",
+    "fuxa"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  },
+  "files": [
+    "index.js",
+    "src/"
+  ]
+}

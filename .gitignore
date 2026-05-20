@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+
+# Generated output / plant-specific data — never publish
+omron-device.json
+*.tgz
