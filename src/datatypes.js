@@ -11,7 +11,7 @@
 const STRING_CODE = 0xd0;
 
 const TYPE = {
-  0xc1: { name: 'BOOL', size: 1, read: (b, o) => b.readUInt8(o) !== 0, write: (b, o, v) => b.writeUInt8(v ? 1 : 0, o) },
+  0xc1: { name: 'BOOL', size: 2, read: (b, o) => b.readUInt16LE(o) !== 0, write: (b, o, v) => b.writeUInt16LE(v ? 1 : 0, o) },
   0xc2: { name: 'SINT', size: 1, read: (b, o) => b.readInt8(o), write: (b, o, v) => b.writeInt8(v, o) },
   0xc3: { name: 'INT', size: 2, read: (b, o) => b.readInt16LE(o), write: (b, o, v) => b.writeInt16LE(v, o) },
   0xc4: { name: 'DINT', size: 4, read: (b, o) => b.readInt32LE(o), write: (b, o, v) => b.writeInt32LE(v, o) },
