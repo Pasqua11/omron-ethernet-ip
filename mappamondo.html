@@ -177,6 +177,30 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
 .themetgl svg{width:18px;height:18px}
 .hint{position:fixed;top:66px;right:20px;z-index:19;font-size:11.5px;color:var(--faint);text-align:right;max-width:200px;line-height:1.5}
 
+/* collapsible controls */
+.dock{transition:opacity .2s,transform .2s}
+.dock.hidden{opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;visibility:hidden}
+.fab{position:fixed;left:20px;bottom:20px;z-index:21;height:44px;border-radius:13px;padding:0 15px;gap:9px;
+  border:1px solid var(--hair);background:var(--panel);backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;
+  display:none;align-items:center;box-shadow:var(--shadow);font-family:inherit;font-size:13.5px;font-weight:500}
+.fab svg{width:17px;height:17px;flex:none}
+.fab .close-x{display:none}
+.fab[aria-expanded="true"] .open-i{display:none}
+.fab[aria-expanded="true"] .close-x{display:inline}
+.fab:hover{border-color:var(--accent);color:var(--accent)}
+.card .cardclose{display:none;position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:8px;
+  border:1px solid var(--hair-strong);background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;place-items:center}
+.card{position:relative}
+.rotoggle{position:absolute;top:8px;right:8px;width:24px;height:24px;border:none;background:transparent;color:var(--faint);
+  cursor:pointer;display:grid;place-items:center;border-radius:7px}
+.rotoggle:hover{color:var(--accent)}
+.rotoggle svg{width:15px;height:15px;transition:transform .2s}
+.readout.min .rocontent{display:none}
+.readout.min{padding:8px;min-width:0}
+.readout.min .rotoggle{position:static}
+.readout.min .rotoggle svg{transform:rotate(180deg)}
+.readout{transition:padding .2s}
+
 /* tooltip */
 #tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel-solid);border:1px solid var(--hair-strong);
   border-radius:9px;padding:6px 10px;font-size:12.5px;box-shadow:var(--shadow);display:none;white-space:nowrap}
@@ -185,9 +209,14 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
 
 @media (max-width:640px){
   .brand span{display:none}
-  .dock{width:min(240px,66vw)}
+  .brand h1{font-size:16px}
+  .top{padding:14px 12px}
+  .dock{width:min(260px,80vw);bottom:74px}
   .hint{display:none}
-  .readout{min-width:0;padding:10px 12px}
+  .fab{display:flex}
+  .card .cardclose{display:grid}
+  .readout{right:12px;bottom:12px;padding:10px 12px}
+  .readout .coords{gap:12px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -215,12 +244,19 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
   </div>
 </div>
 
-<div class="dock">
+<button class="fab" id="dockToggle" aria-expanded="true" aria-controls="dock">
+  <svg class="open-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  <svg class="close-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <span>Controlli</span>
+</button>
+<div class="dock" id="dock">
   <div class="card">
+    <button class="cardclose" aria-label="Chiudi" data-close>×</button>
     <h2>Livelli</h2>
     <div class="pills" id="pills"></div>
   </div>
   <div class="card">
+    <button class="cardclose" aria-label="Chiudi" data-close>×</button>
     <h2>Vista</h2>
     <div class="zoomrow" style="margin-bottom:11px">
       <button class="zbtn" id="zout" aria-label="Riduci zoom">−</button>
@@ -236,7 +272,11 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
   </div>
 </div>
 
-<div class="readout">
+<div class="readout" id="readout">
+  <button class="rotoggle" id="roToggle" aria-label="Comprimi/espandi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="rocontent">
   <div class="k">Centro vista</div>
   <div class="coords">
     <div><b id="clat">—</b><small>latitudine</small></div>
@@ -247,6 +287,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-ra
     <div class="selname"><span class="d" id="seldot"></span><span id="selnm"></span></div>
     <div class="selmeta" id="selmeta"></div>
     <div class="selcoord" id="selcoord"></div>
+  </div>
   </div>
 </div>
 
@@ -712,9 +753,22 @@ themeBtn.onclick=()=>{
 };
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{loadColors();makeStars();applyThemeIcon();});
 
+// ---- collapsible controls (mobile-friendly) ----
+const dock=document.getElementById('dock'), dockToggle=document.getElementById('dockToggle');
+function setDock(open){
+  dock.classList.toggle('hidden',!open);
+  dockToggle.setAttribute('aria-expanded',open);
+}
+dockToggle.addEventListener('click',()=>setDock(dock.classList.contains('hidden')));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>setDock(false)));
+
+const readout=document.getElementById('readout'), roToggle=document.getElementById('roToggle');
+roToggle.addEventListener('click',()=>readout.classList.toggle('min'));
+
 // ---- boot ----
 function boot(){
   resize();loadColors();makeStars();buildPills();applyThemeIcon();
+  if(window.innerWidth<=640){ setDock(false); readout.classList.add('min'); }
   frame();
 }
 window.addEventListener('resize',()=>{resize();});
